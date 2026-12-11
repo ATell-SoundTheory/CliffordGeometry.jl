@@ -33,7 +33,7 @@ using ..CliffordGeometry: Primitive, PointPrim, LinePrim, ArrowPrim
 import ..CliffordGeometry: multivector, coordinates, weight, isideal, meet, distance, signed_distance,
     signed_angle, project, reflect, perpendicular, parallel, midpoint, bisector, bisectors, normal,
     direction, area, perimeter, centroid, incenter, circumcenter, orthocenter, incircle, circumcircle,
-    translation, rotation, reflection, motor, interpolate, center, radius, primitives, ∧, ∨
+    motor, interpolate, center, radius, primitives, ∧, ∨
 import LinearAlgebra: normalize
 
 export Point, Direction, Line, Motor

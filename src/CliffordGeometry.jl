@@ -33,7 +33,7 @@ export meet, distance, signed_distance, signed_angle
 export project, reflect, perpendicular, parallel, midpoint, bisector, bisectors
 export center, radius, normal, direction, points, carrier, power
 export area, perimeter, centroid, incenter, circumcenter, orthocenter, incircle, circumcircle
-export translation, rotation, dilation, inversion, reflection, motor, interpolate
+export inversion, reflection, motor, interpolate
 export normalize, ∧, ∨
 export draw, draw!
 
@@ -77,14 +77,19 @@ Base.iszero(x::GeometricObject) = iszero(multivector(x))
     isapprox(a::GeometricObject, b::GeometricObject; atol = 1e-8, rtol = 0)
 
 Geometric equality up to the projective scale: both objects are normalized before their
-coefficients are compared. Transformations `T` and `-T` act identically and compare equal.
+coefficients are compared. Transformations `T` and `-T` act identically and compare equal,
+and so do unoriented objects (e.g. conformal circles) `x` and `-x`.
 """
 function Base.isapprox(a::GeometricObject, b::GeometricObject; atol::Real = 1e-8, rtol::Real = 0)
     _kind(a) === _kind(b) || return false
     ca = collect(coefficients(multivector(normalize(a))))
     cb = collect(coefficients(multivector(normalize(b))))
-    isapprox(ca, cb; atol, rtol) || (a isa Transformation && isapprox(ca, -cb; atol, rtol))
+    isapprox(ca, cb; atol, rtol) || (_unoriented(a) && isapprox(ca, -cb; atol, rtol))
 end
+
+# Objects whose sign carries no geometric meaning compare equal to their negatives.
+_unoriented(::GeometricObject) = false
+_unoriented(::Transformation) = true
 
 # ---------------------------------------------------------------------------------------
 # Fixed coefficient layouts. Every object type stores its multivector with one constant set
@@ -391,28 +396,6 @@ Circumscribed circle of a triangle (or the circle through three points).
 function circumcircle end
 
 """
-    translation(v...)
-
-Transformation that translates by the vector `v`.
-"""
-function translation end
-
-"""
-    rotation(...)
-
-Transformation that rotates, e.g. `rotation(center, angle)` in 2D or `rotation(axis, angle)`
-in 3D.
-"""
-function rotation end
-
-"""
-    dilation(center, factor)
-
-Conformal transformation that scales by `factor` about `center`.
-"""
-function dilation end
-
-"""
     inversion(x)
 
 Conformal transformation that inverts in the circle or sphere `x`.
@@ -509,5 +492,6 @@ function draw end
 
 include("PGA2D.jl")
 include("PGA3D.jl")
+include("CGA2D.jl")
 
 end
