@@ -9,7 +9,7 @@ Objects (all in the *inner* or dual representation, so that intersection is `∧
 - [`Circle`](@ref CliffordGeometry.CGA2D.Circle): a generalized circle, i.e. a circle `c + ½(c² - r²) e∞ + e₀` or a line
   `n - d e∞` (a circle through infinity, constructed with [`Line`](@ref CliffordGeometry.CGA2D.Line)). Circles with negative
   squared radius are imaginary.
-- [`PointPair`](@ref CliffordGeometry.PointPair): a pair of points, e.g. the intersection of two circles. It can be real, a flat
+- [`PointPair`](@ref CliffordGeometry.CGA2D.PointPair): a pair of points, e.g. the intersection of two circles. It can be real, a flat
   pair (a point and infinity, where two lines meet), or imaginary (circles that miss).
 - [`Versor`](@ref CliffordGeometry.CGA2D.Versor): a conformal map: translations, rotations, dilations, inversions and their
   compositions (Möbius transformations).
@@ -31,6 +31,7 @@ module CGA2D
 using CliffordAlgebras
 using CliffordAlgebras: MultiVector
 using ..CliffordGeometry
+using ..CliffordGeometry: Transformation
 using ..CliffordGeometry: _gradeblock, _evenblock, _oddblock, _relayout, _coef, _numtype, _tol, _normalize_by, _vec
 using ..CliffordGeometry: _s, _tuple, Primitive, PointPrim, LinePrim, CirclePrim
 import ..CliffordGeometry: multivector, coordinates, weight, isideal, isflat, isimaginary, meet, distance,
@@ -38,6 +39,7 @@ import ..CliffordGeometry: multivector, coordinates, weight, isideal, isflat, is
     inversion, reflection, primitives, _unoriented, ∧, ∨
 import LinearAlgebra: normalize
 
+export draw, draw!
 export Point, Infinity, Circle, Line, PointPair, Versor
 export multivector, coordinates, weight, isideal, isflat, isimaginary, meet, distance, signed_distance
 export project, reflect, center, radius, normal, points, power, circumcircle
@@ -181,7 +183,7 @@ Base.join(p::Point, pp::PointPair) = join(pp, p)
     c1 ∧ c2
     meet(c1::Circle, c2::Circle)
 
-The intersection of two circles or lines, as a [`PointPair`](@ref CliffordGeometry.PointPair).
+The intersection of two circles or lines, as a [`PointPair`](@ref CliffordGeometry.CGA2D.PointPair).
 """
 meet(a::Circle, b::Circle) = PointPair(a.mv ∧ b.mv)
 ∧(a::Circle, b::Circle) = meet(a, b)

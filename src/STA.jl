@@ -27,6 +27,7 @@ module STA
 using CliffordAlgebras
 using CliffordAlgebras: MultiVector
 using ..CliffordGeometry
+using ..CliffordGeometry: Transformation
 using ..CliffordGeometry: _gradeblock, _evenblock, _relayout, _coef, _numtype, _tol, _normalize_by
 using ..CliffordGeometry: _s, _tuple
 import ..CliffordGeometry: multivector, coordinates

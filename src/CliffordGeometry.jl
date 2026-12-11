@@ -27,7 +27,7 @@ import CliffordAlgebras: ∧, ∨
 import LinearAlgebra
 import LinearAlgebra: normalize
 
-export GeometricObject, Transformation, LinearObject
+export GeometricObject, LinearObject
 export multivector, coordinates, isideal, isflat, isimaginary, weight
 export meet, distance, signed_distance, signed_angle
 export project, reflect, perpendicular, parallel, midpoint, bisector, bisectors
@@ -41,7 +41,7 @@ export draw, draw!
     GeometricObject
 
 Supertype of all typed geometric objects. Every object wraps a `MultiVector` with a fixed
-coefficient layout; [`multivector`](@ref) returns it.
+coefficient layout; [`multivector`](@ref CliffordGeometry.multivector) returns it.
 """
 abstract type GeometricObject end
 
@@ -163,11 +163,17 @@ _numtype(xs::Real...) = (T = promote_type(map(typeof, xs)...); T <: Integer ? fl
 _tol(::Type{T}) where {T<:AbstractFloat} = sqrt(eps(T))
 _tol(::Type{T}) where {T} = 0
 
-# Compact number display for `show` methods; avoids printing negative zeros.
-_s(io::IO, x::Real) = show(IOContext(io, :compact => true), x + zero(x))
-_tuple(io::IO, xs) = for (i, x) in enumerate(xs)
-    i > 1 && print(io, ", ")
-    _s(io, x)
+# Compact number display for `show` methods. Floating-point values within a few ulps of zero
+# relative to `scale` (rounding noise such as 2.2e-16) print as 0.0, and so do negative zeros.
+_snap(x::AbstractFloat, scale) = abs(x) <= 16 * eps(oftype(x, abs(scale))) ? zero(x) : x + zero(x)
+_snap(x::Real, scale) = x
+_s(io::IO, x::Real, scale = x) = show(IOContext(io, :compact => true), _snap(x, scale))
+function _tuple(io::IO, xs)
+    scale = maximum(abs, xs)
+    for (i, x) in enumerate(xs)
+        i > 1 && print(io, ", ")
+        _s(io, x, scale)
+    end
 end
 
 function _normalize_by(x, s)

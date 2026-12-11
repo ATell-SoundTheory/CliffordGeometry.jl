@@ -79,7 +79,7 @@ isimaginary(pp::PointPair) = !isflat(pp) && _radius2(_outer(pp.mv), 2) < 0
 """
     points(pp::PointPair)
 
-The two points of a point pair; for a flat pair the finite point and [`Infinity`](@ref)`()`.
+The two points of a point pair; for a flat pair the finite point and `Infinity()`.
 Throws a `DomainError` for imaginary pairs.
 """
 function points(pp::PointPair)

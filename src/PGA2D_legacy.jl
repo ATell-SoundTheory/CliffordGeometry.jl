@@ -1,5 +1,18 @@
-# Names from the PGA2D.jl package, kept as deprecated aliases. Where the old function had
-# different semantics from its new counterpart, the old behaviour is preserved.
+"""
+    CliffordGeometry.PGA2D.Legacy
+
+The API of the former PGA2D.jl package, kept as deprecated aliases and re-exported from
+[`PGA2D`](@ref CliffordGeometry.PGA2D). Where an old function had different semantics from its new
+counterpart, the old behaviour is preserved. See the migration guide for the new names.
+"""
+module Legacy
+
+using CliffordAlgebras
+using CliffordAlgebras: MultiVector
+using ..CliffordGeometry
+using ..PGA2D
+using ..PGA2D: ALGEBRA, CA, _e0, _e1, _e2, _E01, _E12, _E20, _dir
+
 
 export pga2d, PGA2DT, PGA2DMV, e0, e1, e2, e01, e12, e20, e012, 𝐈
 export point, line, is_point, is_direction, is_line, is_motor
@@ -141,3 +154,8 @@ end
 try_incenter_ppp(p1, p2, p3) = (_dep(:try_incenter_ppp, :incenter); _try_point(incenter, p1, p2, p3))
 try_circumcenter_ppp(p1, p2, p3) = (_dep(:try_circumcenter_ppp, :circumcenter); _try_point(circumcenter, p1, p2, p3))
 try_orthocenter_ppp(p1, p2, p3) = (_dep(:try_orthocenter_ppp, :orthocenter); _try_point(orthocenter, p1, p2, p3))
+
+end
+
+using .Legacy
+eval(Expr(:export, filter(n -> n !== :Legacy, names(Legacy))...))

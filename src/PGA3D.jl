@@ -28,6 +28,7 @@ module PGA3D
 using CliffordAlgebras
 using CliffordAlgebras: MultiVector
 using ..CliffordGeometry
+using ..CliffordGeometry: Transformation
 using ..CliffordGeometry: _gradeblock, _evenblock, _relayout, _coef, _numtype, _tol, _normalize_by, _vec
 using ..CliffordGeometry: _s, _tuple
 using ..CliffordGeometry: Primitive, PointPrim, LinePrim, PlanePrim, ArrowPrim
@@ -36,6 +37,7 @@ import ..CliffordGeometry: multivector, coordinates, weight, isideal, meet, dist
     motor, interpolate, center, primitives, ∧, ∨
 import LinearAlgebra: normalize
 
+export draw, draw!
 export Point, Direction, Line, Plane, Motor
 export multivector, coordinates, weight, isideal, meet, distance, signed_distance
 export project, reflect, perpendicular, parallel, midpoint, bisector, bisectors, normal, direction, centroid
@@ -126,8 +128,8 @@ Plane(l::Line, p::Point) = l ∨ p
     Motor
 
 A proper rigid motion of space, represented by a normalized even multivector `M` acting by
-the sandwich product `M x M̃`. Create motors with [`rotation`](@ref CliffordGeometry.rotation),
-[`translation`](@ref CliffordGeometry.translation), [`screw`](@ref CliffordGeometry.PGA3D.screw) and [`motor`](@ref CliffordGeometry.motor);
+the sandwich product `M x M̃`. Create motors with [`rotation`](@ref CliffordGeometry.PGA3D.rotation),
+[`translation`](@ref CliffordGeometry.PGA3D.translation), [`screw`](@ref CliffordGeometry.PGA3D.screw) and [`motor`](@ref CliffordGeometry.motor);
 apply them by calling, `M(x)`; compose with `*`; invert with `inv`; take powers `M^t` and
 [`interpolate`](@ref CliffordGeometry.interpolate). `Motor()` is the identity.
 """

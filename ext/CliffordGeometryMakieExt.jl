@@ -48,6 +48,12 @@ function _draw!(ax, p::PointPrim, ext; color, linewidth, markersize, alpha, kw..
     scatter!(ax, [_pt(p.p)]; markersize, _kw(color, kw)...)
 end
 function _draw!(ax, p::LinePrim, ext; color, linewidth, markersize, alpha, kw...)
+    if length(p.p) == 2
+        # infinite 2D lines follow the axis limits
+        abs(p.d[1]) < 1e-12 && return vlines!(ax, p.p[1]; linewidth, _kw(color, kw)...)
+        slope = p.d[2] / p.d[1]
+        return ablines!(ax, p.p[2] - slope * p.p[1], slope; linewidth, _kw(color, kw)...)
+    end
     lines!(ax, [_pt(p.p .- ext .* p.d), _pt(p.p .+ ext .* p.d)]; linewidth, _kw(color, kw)...)
 end
 function _draw!(ax, p::CirclePrim, ext; color, linewidth, markersize, alpha, kw...)

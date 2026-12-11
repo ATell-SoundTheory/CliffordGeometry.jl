@@ -29,6 +29,7 @@ module CGA3D
 using CliffordAlgebras
 using CliffordAlgebras: MultiVector
 using ..CliffordGeometry
+using ..CliffordGeometry: Transformation
 using ..CliffordGeometry: _gradeblock, _evenblock, _oddblock, _relayout, _coef, _numtype, _tol, _normalize_by, _vec
 using ..CliffordGeometry: _s, _tuple, Primitive, PointPrim, LinePrim, CirclePrim, PlanePrim, SpherePrim
 import ..CliffordGeometry: multivector, coordinates, weight, isideal, isflat, isimaginary, meet, distance,
@@ -36,6 +37,7 @@ import ..CliffordGeometry: multivector, coordinates, weight, isideal, isflat, is
     circumcircle, inversion, reflection, primitives, _unoriented, ∧, ∨
 import LinearAlgebra: normalize
 
+export draw, draw!
 export Point, Infinity, Sphere, Plane, Circle, Line, PointPair, Versor
 export multivector, coordinates, weight, isideal, isflat, isimaginary, meet, distance, signed_distance
 export project, reflect, center, radius, normal, direction, points, carrier, power, circumcircle

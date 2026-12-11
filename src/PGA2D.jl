@@ -27,6 +27,7 @@ module PGA2D
 using CliffordAlgebras
 using CliffordAlgebras: MultiVector
 using ..CliffordGeometry
+using ..CliffordGeometry: Transformation
 using ..CliffordGeometry: _gradeblock, _evenblock, _relayout, _coef, _numtype, _tol, _normalize_by
 using ..CliffordGeometry: _s, _tuple
 using ..CliffordGeometry: Primitive, PointPrim, LinePrim, ArrowPrim
@@ -36,6 +37,7 @@ import ..CliffordGeometry: multivector, coordinates, weight, isideal, meet, dist
     motor, interpolate, center, radius, primitives, ∧, ∨
 import LinearAlgebra: normalize
 
+export draw, draw!
 export Point, Direction, Line, Motor
 export multivector, coordinates, weight, isideal, meet, distance, signed_distance, signed_angle
 export project, reflect, perpendicular, parallel, midpoint, bisector, bisectors, normal, direction
@@ -110,7 +112,7 @@ Line(p::Point, q::Point) = p ∨ q
 
 A proper rigid motion of the plane (rotation or translation), represented by a normalized
 even multivector `M`; it acts on objects by the sandwich product `M x M̃`. Create motors
-with [`rotation`](@ref CliffordGeometry.rotation), [`translation`](@ref CliffordGeometry.translation)
+with [`rotation`](@ref CliffordGeometry.PGA2D.rotation), [`translation`](@ref CliffordGeometry.PGA2D.translation)
 and [`motor`](@ref CliffordGeometry.motor); apply them by calling, `M(x)`; compose them
 with `*`; invert with `inv`. `Motor()` is the identity.
 """
@@ -445,17 +447,14 @@ end
 
 function Base.show(io::IO, p::Point)
     if isideal(p)
-        x, y, _ = coordinates(p; homogeneous = true)
-        print(io, "Direction("); _s(io, x); print(io, ", "); _s(io, y); print(io, ")")
+        print(io, "Direction("); _tuple(io, coordinates(p; homogeneous = true)[1:2]); print(io, ")")
     else
-        x, y = coordinates(p)
-        print(io, "Point("); _s(io, x); print(io, ", "); _s(io, y); print(io, ")")
+        print(io, "Point("); _tuple(io, coordinates(p)); print(io, ")")
     end
 end
 
 function Base.show(io::IO, l::Line)
-    a, b, c = coordinates(l)
-    print(io, "Line("); _s(io, a); print(io, ", "); _s(io, b); print(io, ", "); _s(io, c); print(io, ")")
+    print(io, "Line("); _tuple(io, coordinates(l)); print(io, ")")
 end
 
 function Base.show(io::IO, M::Motor)
@@ -466,7 +465,7 @@ function Base.show(io::IO, M::Motor)
     if istranslation
         m = normalize(M).mv
         s = sign(scalar(m))
-        print(io, "translation("); _s(io, -2s * _coef(m, _E01)); print(io, ", "); _s(io, 2s * _coef(m, _E20)); print(io, ")")
+        print(io, "translation("); _tuple(io, (-2s * _coef(m, _E01), 2s * _coef(m, _E20))); print(io, ")")
     else
         print(io, "rotation("); show(io, center(M)); print(io, ", "); _s(io, angle(M)); print(io, ")")
     end

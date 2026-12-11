@@ -30,12 +30,14 @@ module VGA3D
 using CliffordAlgebras
 using CliffordAlgebras: MultiVector
 using ..CliffordGeometry
+using ..CliffordGeometry: Transformation
 using ..CliffordGeometry: _gradeblock, _evenblock, _relayout, _coef, _numtype, _tol, _normalize_by, _vec
 using ..CliffordGeometry: _s, _tuple, Primitive, ArrowPrim, BivectorPrim
 import ..CliffordGeometry: multivector, coordinates, project, reflect, normal, interpolate, primitives, ∧
 import LinearAlgebra
 import LinearAlgebra: normalize, dot, cross
 
+export draw, draw!
 export Vector3, Bivector3, Rotor
 export multivector, coordinates, project, reject, reflect, normal, interpolate, normalize, ∧
 export dot, cross, norm, rotation, rotor, axis, rotation_matrix
@@ -259,7 +261,7 @@ Base.angle(R::Rotor) = 2 * _polar(R)[1]
 """
     axis(R::Rotor)
 
-Unit rotation axis of a rotor (right-hand rule with [`angle`](@ref Base.angle)`(R)`); the
+Unit rotation axis of a rotor (right-hand rule with `angle(R)`); the
 zero vector for the identity.
 """
 function axis(R::Rotor)
