@@ -27,7 +27,7 @@ import CliffordAlgebras: ∧, ∨
 import LinearAlgebra
 import LinearAlgebra: normalize
 
-export GeometricObject, Transformation
+export GeometricObject, Transformation, LinearObject
 export multivector, coordinates, isideal, isflat, isimaginary, weight
 export meet, distance, signed_distance, signed_angle
 export project, reflect, perpendicular, parallel, midpoint, bisector, bisectors
@@ -74,13 +74,13 @@ Base.broadcastable(x::GeometricObject) = Ref(x)
 Base.iszero(x::GeometricObject) = iszero(multivector(x))
 
 """
-    isapprox(a::GeometricObject, b::GeometricObject; atol = 1e-8, rtol = 0)
+    isapprox(a::GeometricObject, b::GeometricObject; atol = 1e-8, rtol = 1e-8)
 
 Geometric equality up to the projective scale: both objects are normalized before their
 coefficients are compared. Transformations `T` and `-T` act identically and compare equal,
 and so do unoriented objects (e.g. conformal circles) `x` and `-x`.
 """
-function Base.isapprox(a::GeometricObject, b::GeometricObject; atol::Real = 1e-8, rtol::Real = 0)
+function Base.isapprox(a::GeometricObject, b::GeometricObject; atol::Real = 1e-8, rtol::Real = 1e-8)
     _kind(a) === _kind(b) || return false
     ca = collect(coefficients(multivector(normalize(a))))
     cb = collect(coefficients(multivector(normalize(b))))
@@ -90,6 +90,29 @@ end
 # Objects whose sign carries no geometric meaning compare equal to their negatives.
 _unoriented(::GeometricObject) = false
 _unoriented(::Transformation) = true
+
+"""
+    LinearObject <: GeometricObject
+
+Supertype of objects that form a vector space and whose magnitude matters (vectors,
+bivectors, four-vectors, field strengths). They support `+`, `-`, multiplication and
+division by scalars, and `≈` compares them exactly rather than up to scale.
+"""
+abstract type LinearObject <: GeometricObject end
+
+_wrap(x::GeometricObject, mv) = typeof(x).name.wrapper(mv)
+Base.:+(a::LinearObject, b::LinearObject) =
+    _kind(a) === _kind(b) ? _wrap(a, multivector(a) + multivector(b)) : throw(MethodError(+, (a, b)))
+Base.:-(a::LinearObject, b::LinearObject) = a + (-b)
+Base.:-(a::LinearObject) = _wrap(a, -multivector(a))
+Base.:*(s::Real, a::LinearObject) = _wrap(a, s * multivector(a))
+Base.:*(a::LinearObject, s::Real) = s * a
+Base.:/(a::LinearObject, s::Real) = _wrap(a, multivector(a) / s)
+
+function Base.isapprox(a::LinearObject, b::LinearObject; atol::Real = 1e-8, rtol::Real = 1e-8)
+    _kind(a) === _kind(b) || return false
+    isapprox(collect(coefficients(multivector(a))), collect(coefficients(multivector(b))); atol, rtol)
+end
 
 # ---------------------------------------------------------------------------------------
 # Fixed coefficient layouts. Every object type stores its multivector with one constant set
@@ -494,5 +517,6 @@ include("PGA2D.jl")
 include("PGA3D.jl")
 include("CGA2D.jl")
 include("CGA3D.jl")
+include("VGA3D.jl")
 
 end
