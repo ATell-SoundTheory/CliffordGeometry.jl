@@ -518,5 +518,6 @@ include("PGA3D.jl")
 include("CGA2D.jl")
 include("CGA3D.jl")
 include("VGA3D.jl")
+include("STA.jl")
 
 end
