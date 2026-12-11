@@ -135,6 +135,13 @@ _numtype(xs::Real...) = (T = promote_type(map(typeof, xs)...); T <: Integer ? fl
 _tol(::Type{T}) where {T<:AbstractFloat} = sqrt(eps(T))
 _tol(::Type{T}) where {T} = 0
 
+# Compact number display for `show` methods; avoids printing negative zeros.
+_s(io::IO, x::Real) = show(IOContext(io, :compact => true), x + zero(x))
+_tuple(io::IO, xs) = for (i, x) in enumerate(xs)
+    i > 1 && print(io, ", ")
+    _s(io, x)
+end
+
 function _normalize_by(x, s)
     iszero(s) && throw(DomainError(x, "cannot be normalized"))
     typeof(x).name.wrapper(multivector(x) / s)
@@ -501,5 +508,6 @@ function draw end
 @doc (@doc draw) function draw! end
 
 include("PGA2D.jl")
+include("PGA3D.jl")
 
 end

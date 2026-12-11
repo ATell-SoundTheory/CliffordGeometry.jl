@@ -1,3 +1,4 @@
+using Test
 using CliffordGeometry, CliffordGeometry.PGA2D
 
 @testset "PGA2D legacy API" begin

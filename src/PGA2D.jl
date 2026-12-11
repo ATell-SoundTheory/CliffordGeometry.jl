@@ -28,6 +28,7 @@ using CliffordAlgebras
 using CliffordAlgebras: MultiVector
 using ..CliffordGeometry
 using ..CliffordGeometry: _gradeblock, _evenblock, _relayout, _coef, _numtype, _tol, _normalize_by
+using ..CliffordGeometry: _s, _tuple
 using ..CliffordGeometry: Primitive, PointPrim, LinePrim, ArrowPrim
 import ..CliffordGeometry: multivector, coordinates, weight, isideal, meet, distance, signed_distance,
     signed_angle, project, reflect, perpendicular, parallel, midpoint, bisector, bisectors, normal,
@@ -441,7 +442,6 @@ end
 # ---------------------------------------------------------------------------------------
 # Display and plotting
 
-_s(io, x) = show(IOContext(io, :compact => true), x)
 
 function Base.show(io::IO, p::Point)
     if isideal(p)
