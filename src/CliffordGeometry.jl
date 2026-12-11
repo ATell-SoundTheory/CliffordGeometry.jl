@@ -493,5 +493,6 @@ function draw end
 include("PGA2D.jl")
 include("PGA3D.jl")
 include("CGA2D.jl")
+include("CGA3D.jl")
 
 end

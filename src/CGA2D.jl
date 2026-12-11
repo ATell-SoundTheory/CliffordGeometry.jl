@@ -47,6 +47,7 @@ export translation, rotation, dilation, inversion, reflection, normalize, ∧, �
 const ALGEBRA = CliffordAlgebra(:CGA2D)
 const CA = typeof(ALGEBRA)
 const _e1, _e2, _ep, _em = ALGEBRA.e1, ALGEBRA.e2, ALGEBRA.e₊, ALGEBRA.e₋
+const _EUCLID = (_e1, _e2)
 const _ei = _em + _ep
 const _eo = (_em - _ep) / 2
 const _E12 = _e1 * _e2
@@ -54,6 +55,7 @@ const _E = _ei ∧ _eo
 const _I = pseudoscalar(ALGEBRA)
 const _G1, _G2 = _gradeblock(CA, 1), _gradeblock(CA, 2)
 const _EV, _OD = _evenblock(CA), _oddblock(CA)
+const _NV = length(_EV)
 
 const VecMV{T} = MultiVector{CA,T,_G1,4}
 const BivMV{T} = MultiVector{CA,T,_G2,6}
@@ -74,13 +76,6 @@ function Point(x::Real, y::Real)
     x, y = T(x), T(y)
     Point(x * _e1 + y * _e2 + ((x^2 + y^2) / 2) * _ei + _eo)
 end
-
-"""
-    Infinity()
-
-The point at infinity `e∞`, which lies on every line.
-"""
-Infinity() = Point(1.0 * _ei)
 
 """
     Circle(center::Point, r)
@@ -132,32 +127,14 @@ struct PointPair{T<:Real} <: GeometricObject
     PointPair{T}(mv::BivMV{T}) where {T<:Real} = new{T}(mv)
 end
 PointPair(mv::MultiVector{CA,T}) where {T} = PointPair{T}(_relayout(BivMV{T}, mv))
-PointPair(p::Point, q::Point) = p ∨ q
 
-"""
-    Versor{P}
-
-A conformal transformation of the plane, represented by an even (`P = :even`: translations,
-rotations, dilations) or odd (`P = :odd`: inversions, reflections) normalized versor `V`.
-Apply it by calling, `V(x)`; compose with `*` (the parity of a composition follows from
-the parities of its factors, so compositions are type stable); invert with `inv`.
-"""
-struct Versor{P,T<:Real,M<:MultiVector{CA,T}} <: Transformation
-    mv::M
-    function Versor{P}(mv::MultiVector{CA,T}) where {P,T<:Real}
-        P in (:even, :odd) || throw(ArgumentError("versor parity must be :even or :odd"))
-        m = _relayout(MultiVector{CA,T,P === :even ? _EV : _OD,8}, mv)
-        new{P,T,typeof(m)}(m)
-    end
-end
-Versor() = Versor{:even}(MultiVector(CA, 1.0))
 
 _unoriented(::Union{Point,Circle,PointPair}) = true
 
+include("conformal_common.jl")
+
 # ---------------------------------------------------------------------------------------
 # Predicates and coordinates
-
-_dot(a, b) = scalar(a ⋅ b)
 
 """
     weight(x)
@@ -165,20 +142,11 @@ _dot(a, b) = scalar(a ⋅ b)
 `-x ⋅ e∞`: one for normalized points; for circles the weight of the center (zero for
 lines).
 """
-weight(p::Point) = -_dot(p.mv, _ei)
 weight(c::Circle) = -_dot(c.mv, _ei)
 
-isideal(p::Point) = iszero(weight(p))
 isflat(c::Circle) = iszero(weight(c))
 isimaginary(c::Circle) = _dot(c.mv, c.mv) < 0
 
-_finite(p::Point) = isideal(p) ? throw(DomainError(p, "expected a finite point")) : p
-
-function coordinates(p::Point)
-    w = weight(p)
-    iszero(w) && throw(DomainError(p, "the point at infinity has no coordinates"))
-    (_coef(p.mv, _e1) / w, _coef(p.mv, _e2) / w)
-end
 
 """
     coordinates(l::Circle)
@@ -191,37 +159,21 @@ function coordinates(l::Circle)
     (_coef(l.mv, _e1), _coef(l.mv, _e2), _dot(l.mv, _eo))
 end
 
-function normalize(p::Point)
-    w = weight(p)
-    _normalize_by(p, iszero(w) ? -_dot(p.mv, _eo) : w)
-end
 function normalize(c::Circle)
     w = weight(c)
     _normalize_by(c, iszero(w) ? hypot(_coef(c.mv, _e1), _coef(c.mv, _e2)) : w)
 end
-normalize(pp::PointPair) = _normalize_by(pp, sqrt(sum(abs2, coefficients(pp.mv))))
-function normalize(V::Versor{P}) where {P}
-    s = scalar(V.mv * reverse(V.mv))
-    iszero(s) && throw(DomainError(V, "cannot be normalized"))
-    Versor{P}(V.mv / sqrt(abs(s)))
-end
 
 # ---------------------------------------------------------------------------------------
 # Incidence
-
-# Converts between the inner (dual) representation used for all objects and the outer one.
-_outer(x::MultiVector) = x * _I
-_inner(x::MultiVector) = x * _I
 
 """
     p ∨ q              # point pair
     p ∨ q ∨ r          # circle through three points (a line if they are collinear)
     join(p, q), join(pp, r)
 """
-Base.join(p::Point, q::Point) = PointPair(_inner(p.mv ∧ q.mv))
 Base.join(pp::PointPair, r::Point) = Circle(_inner(_outer(pp.mv) ∧ r.mv))
 Base.join(p::Point, pp::PointPair) = join(pp, p)
-∨(p::Point, q::Point) = join(p, q)
 ∨(pp::PointPair, r::Point) = join(pp, r)
 ∨(p::Point, pp::PointPair) = join(p, pp)
 
@@ -234,63 +186,21 @@ The intersection of two circles or lines, as a [`PointPair`](@ref CliffordGeomet
 meet(a::Circle, b::Circle) = PointPair(a.mv ∧ b.mv)
 ∧(a::Circle, b::Circle) = meet(a, b)
 
-"""
-    isflat(pp::PointPair)
-
-True if the point pair contains the point at infinity (e.g. where two lines meet).
-"""
-function isflat(pp::PointPair)
-    T = _outer(pp.mv)
-    c = coefficients(_ei ∧ T)
-    sum(abs2, c) <= _tol(eltype(c))^2 * sum(abs2, coefficients(pp.mv))
-end
-isimaginary(pp::PointPair) = (T = _outer(pp.mv); scalar(T * T) < 0)
-
-"""
-    points(pp::PointPair)
-
-The two points of a point pair; for a flat pair the finite point and [`Infinity`](@ref CliffordGeometry.CGA2D.Infinity)`()`.
-Throws a `DomainError` for imaginary pairs.
-"""
-function points(pp::PointPair)
-    T = _outer(pp.mv)
-    if isflat(pp)
-        x = _eo ⨼ T
-        w = -_dot(x, _ei)
-        return (Point(_coef(x, _e1) / w, _coef(x, _e2) / w), Infinity())
-    end
-    t2 = scalar(T * T)
-    t2 < 0 && throw(DomainError(pp, "an imaginary point pair has no real points"))
-    r = sqrt(t2)
-    d = _ei ⨼ T
-    # ordered so that points(p ∨ q) == (p, q)
-    (Point((T + r) * d), Point((T - r) * d))
-end
-
 # ---------------------------------------------------------------------------------------
 # Metric
 
-distance(p::Point, q::Point) = sqrt(max(-2 * _dot(normalize(_finite(p)).mv, normalize(_finite(q)).mv), 0))
-
 """
     center(c::Circle)
-    center(pp::PointPair)
 
-Center of a round circle (also of an imaginary one) or of a point pair.
+Center of a round circle (also of an imaginary one).
 """
 function center(c::Circle)
     isflat(c) && throw(DomainError(c, "a line has no center"))
     w = weight(c)
     Point(_coef(c.mv, _e1) / w, _coef(c.mv, _e2) / w)
 end
-center(pp::PointPair) = (T = _outer(pp.mv); Point(T * _ei * T))
 
 _radius2(c::Circle) = _dot(c.mv, c.mv) / weight(c)^2
-function _radius2(pp::PointPair)
-    T = _outer(pp.mv)
-    d = _ei ⨼ T
-    scalar(T * T) / scalar(d * d)
-end
 
 """
     radius(c::Circle)
@@ -299,10 +209,10 @@ end
 Radius of a circle or half the distance between the points of a pair. Throws a
 `DomainError` for lines and imaginary objects.
 """
-function radius(x::Union{Circle,PointPair})
-    isflat(x) && throw(DomainError(x, "a flat object has no radius"))
-    r2 = _radius2(x)
-    r2 < 0 && throw(DomainError(x, "an imaginary object has an imaginary radius $(sqrt(-r2))im"))
+function radius(c::Circle)
+    isflat(c) && throw(DomainError(c, "a line has no radius"))
+    r2 = _radius2(c)
+    r2 < 0 && throw(DomainError(c, "an imaginary circle has an imaginary radius $(sqrt(-r2))im"))
     sqrt(r2)
 end
 
@@ -377,27 +287,9 @@ circumcircle(p::Point, q::Point, r::Point) = Circle(p, q, r)
 # ---------------------------------------------------------------------------------------
 # Versors
 
-_parity(::Versor{P}) where {P} = P
-_odd(P, Q) = (P === :odd) ⊻ (Q === :odd) ? :odd : :even
-
-Base.:*(V::Versor{P}, W::Versor{Q}) where {P,Q} = Versor{_odd(P, Q)}(V.mv * W.mv)
-Base.inv(V::Versor{P}) where {P} = Versor{P}(reverse(V.mv) / scalar(V.mv * reverse(V.mv)))
-Base.one(::Versor) = Versor()
-
 (V::Versor)(p::Point) = Point(V.mv ≀ p.mv)
 (V::Versor)(c::Circle) = Circle(V.mv ≀ c.mv)
 (V::Versor)(pp::PointPair) = PointPair(V.mv ≀ pp.mv)
-
-"""
-    translation(dx, dy)
-
-Translation by `(dx, dy)`.
-"""
-function translation(dx::Real, dy::Real)
-    T = _numtype(dx, dy)
-    Versor{:even}(one(T) - (T(dx) * _e1 + T(dy) * _e2) * _ei / 2)
-end
-_translator(p::Point) = translation(coordinates(p)...)
 
 """
     rotation(center::Point, α)
@@ -411,20 +303,6 @@ function rotation(c::Point, α::Real)
     t * Versor{:even}(co - s * _E12) * inv(t)
 end
 rotation(α::Real) = rotation(Point(0, 0), α)
-
-"""
-    dilation(center::Point, k)
-    dilation(k)
-
-Scaling by the positive factor `k` about `center` (default: the origin).
-"""
-function dilation(c::Point, k::Real)
-    k > 0 || throw(DomainError(k, "the scale factor must be positive"))
-    λ = log(k)
-    t = _translator(c)
-    t * Versor{:even}(cosh(λ / 2) - sinh(λ / 2) * _E) * inv(t)
-end
-dilation(k::Real) = dilation(Point(0, 0), k)
 
 """
     inversion(c::Circle)
@@ -450,11 +328,6 @@ reflect(x::Union{Point,Circle,PointPair}, c::Circle) = inversion(c)(x)
 # ---------------------------------------------------------------------------------------
 # Display and plotting
 
-function Base.show(io::IO, p::Point)
-    isideal(p) && return print(io, "Infinity()")
-    print(io, "Point("); _tuple(io, coordinates(p)); print(io, ")")
-end
-
 function Base.show(io::IO, c::Circle)
     if isflat(c)
         print(io, "Line("); _tuple(io, coordinates(c)); print(io, ")")
@@ -466,21 +339,6 @@ function Base.show(io::IO, c::Circle)
     end
 end
 
-function Base.show(io::IO, pp::PointPair)
-    if !isflat(pp) && isimaginary(pp)
-        print(io, "PointPair(imaginary, center = "); show(io, center(pp)); print(io, ", radius = ")
-        _s(io, sqrt(-_radius2(pp))); print(io, "im)")
-    else
-        p, q = points(pp)
-        print(io, "PointPair("); show(io, p); print(io, ", "); show(io, q); print(io, ")")
-    end
-end
-
-function Base.show(io::IO, V::Versor{P}) where {P}
-    print(io, "Versor{:", P, "}("); show_multivector(io, V.mv); print(io, ")")
-end
-
-primitives(p::Point) = isideal(p) ? Primitive[] : Primitive[PointPrim(_vec(coordinates(p)))]
 function primitives(c::Circle)
     if isflat(c)
         a, b, d = Float64.(coordinates(c))
@@ -489,10 +347,6 @@ function primitives(c::Circle)
     end
     isimaginary(c) && return Primitive[]
     Primitive[CirclePrim(_vec(coordinates(center(c))), Float64(radius(c)), Float64[])]
-end
-function primitives(pp::PointPair)
-    !isflat(pp) && isimaginary(pp) && return Primitive[]
-    reduce(vcat, primitives.(points(pp)))
 end
 
 end
