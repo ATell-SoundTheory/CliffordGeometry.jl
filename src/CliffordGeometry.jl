@@ -13,6 +13,7 @@ operations dispatch on what an object *is*:
 | [`PGA3D`](@ref CliffordGeometry.PGA3D) | Cl(3,0,1) | `Point`, `Line`, `Plane`, `Motor` |
 | [`CGA2D`](@ref CliffordGeometry.CGA2D) | Cl(3,1)   | `Point`, `Circle`, `PointPair`, `Versor` |
 | [`CGA3D`](@ref CliffordGeometry.CGA3D) | Cl(4,1)   | `Point`, `Sphere`, `Circle`, `PointPair`, `Versor` |
+| [`LSG2D`](@ref CliffordGeometry.LSG2D) | Cl(3,2)   | `Cycle` (oriented circles, lines, points), `Versor` |
 | [`VGA2D`](@ref CliffordGeometry.VGA2D) | Cl(2)     | `Vector2`, `Rotor` |
 | [`VGA3D`](@ref CliffordGeometry.VGA3D) | Cl(3)     | `Vector3`, `Bivector3`, `Rotor` |
 | [`STA`](@ref CliffordGeometry.STA)     | Cl(1,3)   | `FourVector`, `Field`, `Lorentz` |
@@ -565,6 +566,7 @@ include("PGA3D.jl")
 include("CGA2D.jl")
 include("CGA3D.jl")
 include("VGA2D.jl")
+include("LSG2D.jl")
 include("VGA3D.jl")
 include("STA.jl")
 

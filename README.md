@@ -15,6 +15,7 @@ geometry.
 | `CliffordGeometry.PGA3D` | Cl(3,0,1) | `Point`, `Direction`, `Line`, `Plane`, `Motor` |
 | `CliffordGeometry.CGA2D` | Cl(3,1)   | `Point`, `Circle`, `Line`, `PointPair`, `Versor` |
 | `CliffordGeometry.CGA3D` | Cl(4,1)   | `Point`, `Sphere`, `Plane`, `Circle`, `Line`, `PointPair`, `Versor` |
+| `CliffordGeometry.LSG2D` | Cl(3,2)   | `Cycle` (oriented circle, line, point), `Versor` |
 | `CliffordGeometry.VGA2D` | Cl(2)     | `Vector2`, `Rotor` |
 | `CliffordGeometry.VGA3D` | Cl(3)     | `Vector3`, `Bivector3`, `Rotor` |
 | `CliffordGeometry.STA`   | Cl(1,3)   | `FourVector`, `Field`, `Lorentz` |

@@ -20,6 +20,7 @@ makedocs(
             "PGA3D: space geometry" => "pga3d.md",
             "CGA2D: circles" => "cga2d.md",
             "CGA3D: spheres" => "cga3d.md",
+            "LSG2D: oriented circles and tangency" => "lsg2d.md",
             "VGA2D: plane vectors and rotors" => "vga2d.md",
             "VGA3D: vectors and rotors" => "vga3d.md",
             "STA: special relativity" => "sta.md",
