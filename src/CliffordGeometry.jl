@@ -24,13 +24,16 @@ module CliffordGeometry
 using CliffordAlgebras
 using CliffordAlgebras: MultiVector, CliffordAlgebra
 import CliffordAlgebras: ∧, ∨
+# meet, project and reject extend the CliffordAlgebras functions (which act on blades), so
+# that loading both packages does not make the names ambiguous.
+import CliffordAlgebras: meet, project, reject
 import LinearAlgebra
 import LinearAlgebra: normalize
 
 export GeometricObject, LinearObject
 export multivector, coordinates, isideal, isflat, isimaginary, weight
 export meet, distance, signed_distance, signed_angle
-export project, reflect, perpendicular, parallel, midpoint, bisector, bisectors
+export project, reject, reflect, perpendicular, parallel, midpoint, bisector, bisectors
 export center, radius, normal, direction, points, carrier, power
 export area, perimeter, centroid, incenter, circumcenter, orthocenter, incircle, circumcircle
 export inversion, reflection, motor, interpolate

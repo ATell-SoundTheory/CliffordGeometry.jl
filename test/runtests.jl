@@ -9,6 +9,13 @@ testfile(file) = Base.include(Module(Symbol("Test_", splitext(file)[1])), joinpa
     for file in ("pga2d.jl", "pga2d_legacy.jl", "pga3d.jl", "cga2d.jl", "cga3d.jl", "vga3d.jl", "sta.jl", "primitives.jl")
         testfile(file)
     end
+    @testset "no name clashes with CliffordAlgebras" begin
+        CA = CliffordGeometry.CliffordAlgebras
+        for M in (CliffordGeometry, CliffordGeometry.PGA2D, CliffordGeometry.PGA3D, CliffordGeometry.CGA2D,
+                  CliffordGeometry.CGA3D, CliffordGeometry.VGA3D, CliffordGeometry.STA)
+            @test isempty([n for n in names(M) if n in names(CA) && isdefined(M, n) && getfield(M, n) !== getfield(CA, n)])
+        end
+    end
     @testset "Aqua" begin
         Aqua.test_all(CliffordGeometry; deps_compat = (check_extras = false,))
     end

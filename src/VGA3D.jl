@@ -33,7 +33,7 @@ using ..CliffordGeometry
 using ..CliffordGeometry: Transformation
 using ..CliffordGeometry: _gradeblock, _evenblock, _relayout, _coef, _numtype, _tol, _normalize_by, _vec
 using ..CliffordGeometry: _s, _tuple, Primitive, ArrowPrim, BivectorPrim
-import ..CliffordGeometry: multivector, coordinates, project, reflect, normal, interpolate, primitives, ∧
+import ..CliffordGeometry: multivector, coordinates, project, reject, reflect, normal, interpolate, primitives, ∧
 import LinearAlgebra
 import LinearAlgebra: normalize, dot, cross
 

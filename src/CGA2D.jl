@@ -146,7 +146,7 @@ lines).
 """
 weight(c::Circle) = -_dot(c.mv, _ei)
 
-isflat(c::Circle) = iszero(weight(c))
+isflat(c::Circle) = _isflat_vector(c.mv)
 isimaginary(c::Circle) = _dot(c.mv, c.mv) < 0
 
 

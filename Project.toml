@@ -17,7 +17,7 @@ CliffordGeometryRecipesBaseExt = "RecipesBase"
 
 [compat]
 Aqua = "0.8"
-CliffordAlgebras = "0.2"
+CliffordAlgebras = "0.3"
 LinearAlgebra = "1.10"
 Makie = "0.21, 0.22, 0.23, 0.24"
 RecipesBase = "1"

@@ -47,6 +47,9 @@ using Test
         end
         # collinear points give a line
         @test isflat(Circle(Point(0, 0), Point(1, 1), Point(2, 2)))
+        # the bisector P̂ - Q̂ of normalized points is flat up to rounding
+        bis = Circle(multivector(normalize(Point(-1.2, -0.7))) - multivector(normalize(Point(1.4, -0.6))))
+        @test isflat(bis) && length(CliffordGeometry.primitives(bis)) == 1
         @test Circle(Point(0, 0), Point(1, 1), Point(2, 2)) ≈ Line(1, -1, 0)
     end
 

@@ -160,7 +160,7 @@ include("conformal_common.jl")
 # Spheres and planes
 
 weight(s::Sphere) = -_dot(s.mv, _ei)
-isflat(s::Sphere) = iszero(weight(s))
+isflat(s::Sphere) = _isflat_vector(s.mv)
 isimaginary(s::Sphere) = _dot(s.mv, s.mv) < 0
 
 function normalize(s::Sphere)

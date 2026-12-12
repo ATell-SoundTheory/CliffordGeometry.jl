@@ -55,6 +55,13 @@ function _isflat(X::MultiVector)
     sum(abs2, c) <= _tol(eltype(c))^2 * sum(abs2, coefficients(X))
 end
 
+# True if the dual round (circle or sphere vector) `v` is flat: its weight -v⋅e∞ vanishes
+# relative to its coefficients (exact zeros do not survive rounding, e.g. for P̂ - Q̂).
+function _isflat_vector(v::MultiVector)
+    c = coefficients(v)
+    abs(_dot(v, _ei)) <= _tol(eltype(c)) * sqrt(sum(abs2, c))
+end
+
 # Squared radius of an outer round `X` of grade k, ρ² = X X̂ / (e∞ ⌋ X)² (X̂ = (-1)^k X):
 # positive for real rounds, negative for imaginary ones.
 function _radius2(X::MultiVector, k::Integer)
