@@ -32,7 +32,7 @@ using CliffordAlgebras: MultiVector
 using ..CliffordGeometry
 using ..CliffordGeometry: Transformation
 using ..CliffordGeometry: _gradeblock, _evenblock, _relayout, _coef, _numtype, _tol, _normalize_by, _vec
-using ..CliffordGeometry: _s, _tuple, Primitive, ArrowPrim, BivectorPrim
+using ..CliffordGeometry: _s, _tuple, _unpack, _quaternion, Primitive, ArrowPrim, BivectorPrim
 import ..CliffordGeometry: multivector, coordinates, project, reject, reflect, normal, interpolate, primitives, ∧
 import LinearAlgebra
 import LinearAlgebra: normalize, dot, cross
@@ -40,7 +40,7 @@ import LinearAlgebra: normalize, dot, cross
 export draw, draw!
 export Vector3, Bivector3, Rotor
 export multivector, coordinates, project, reject, reflect, normal, interpolate, normalize, ∧
-export dot, cross, norm, rotation, rotor, axis, rotation_matrix
+export dot, cross, norm, rotation, rotor, axis, rotation_matrix, quaternion
 
 "The algebra Cl(3) used by this frontend."
 const ALGEBRA = CliffordAlgebra(:Cl3)
@@ -57,6 +57,7 @@ const RotMV{T} = MultiVector{CA,T,_EV,4}
 
 """
     Vector3(x, y, z)
+    Vector3(v::AbstractVector), Vector3(t::Tuple)
     Vector3(mv::MultiVector)
 
 A vector of Euclidean 3-space.
@@ -70,6 +71,7 @@ function Vector3(x::Real, y::Real, z::Real)
     T = _numtype(x, y, z)
     Vector3(T(x) * _e1 + T(y) * _e2 + T(z) * _e3)
 end
+Vector3(v::Union{AbstractVector,Tuple}) = Vector3(_unpack(v, Val(3))...)
 
 """
     Bivector3(yz, zx, xy)
@@ -286,24 +288,27 @@ end
 The rotor of a 3×3 rotation matrix.
 """
 function Rotor(M::AbstractMatrix{<:Real})
-    size(M) == (3, 3) || throw(DimensionMismatch("expected a 3×3 rotation matrix"))
-    # unit quaternion (w, x, y, z) by Shepperd's method; the rotor is w - x e23 - y e31 - z e12
-    t = M[1, 1] + M[2, 2] + M[3, 3]
-    if t > 0
-        s = 2 * sqrt(t + 1)
-        w, x, y, z = s / 4, (M[3, 2] - M[2, 3]) / s, (M[1, 3] - M[3, 1]) / s, (M[2, 1] - M[1, 2]) / s
-    elseif M[1, 1] > M[2, 2] && M[1, 1] > M[3, 3]
-        s = 2 * sqrt(1 + M[1, 1] - M[2, 2] - M[3, 3])
-        w, x, y, z = (M[3, 2] - M[2, 3]) / s, s / 4, (M[1, 2] + M[2, 1]) / s, (M[1, 3] + M[3, 1]) / s
-    elseif M[2, 2] > M[3, 3]
-        s = 2 * sqrt(1 + M[2, 2] - M[1, 1] - M[3, 3])
-        w, x, y, z = (M[1, 3] - M[3, 1]) / s, (M[1, 2] + M[2, 1]) / s, s / 4, (M[2, 3] + M[3, 2]) / s
-    else
-        s = 2 * sqrt(1 + M[3, 3] - M[1, 1] - M[2, 2])
-        w, x, y, z = (M[2, 1] - M[1, 2]) / s, (M[1, 3] + M[3, 1]) / s, (M[2, 3] + M[3, 2]) / s, s / 4
-    end
-    normalize(Rotor(w - x * _E23 - y * _E31 - z * _E12))
+    Rotor(_quaternion(M))
 end
+
+"""
+    quaternion(R::Rotor)
+
+The unit quaternion `(w, x, y, z)` of the rotation `R`: `w = cos(θ/2)` and `(x, y, z)` is
+`sin(θ/2)` times the rotation axis, for the rotation by `θ` about it (right-hand rule).
+`Rotor(q)` converts back; quaternions `q` and `-q` describe the same rotation.
+"""
+function quaternion(R::Rotor)
+    m = normalize(R).mv
+    (scalar(m), -_coef(m, _E23), -_coef(m, _E31), -_coef(m, _E12))
+end
+
+"""
+    Rotor(q::NTuple{4,Real})
+
+The rotor of the unit quaternion `q = (w, x, y, z)` (see [`quaternion`](@ref CliffordGeometry.VGA3D.quaternion)).
+"""
+Rotor(q::NTuple{4,Real}) = normalize(Rotor(q[1] - q[2] * _E23 - q[3] * _E31 - q[4] * _E12))
 
 # ---------------------------------------------------------------------------------------
 # Display and plotting

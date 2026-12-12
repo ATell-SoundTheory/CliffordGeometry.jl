@@ -33,7 +33,7 @@ using CliffordAlgebras: MultiVector
 using ..CliffordGeometry
 using ..CliffordGeometry: Transformation
 using ..CliffordGeometry: _gradeblock, _evenblock, _oddblock, _relayout, _coef, _numtype, _tol, _normalize_by, _vec
-using ..CliffordGeometry: _s, _tuple, Primitive, PointPrim, LinePrim, CirclePrim
+using ..CliffordGeometry: _s, _tuple, _unpack, Primitive, PointPrim, LinePrim, CirclePrim
 import ..CliffordGeometry: multivector, coordinates, weight, isideal, isflat, isimaginary, meet, distance,
     signed_distance, project, reflect, center, radius, normal, points, power, circumcircle,
     inversion, reflection, primitives, _unoriented, ∧, ∨
@@ -78,6 +78,7 @@ function Point(x::Real, y::Real)
     x, y = T(x), T(y)
     Point(x * _e1 + y * _e2 + ((x^2 + y^2) / 2) * _ei + _eo)
 end
+Point(v::Union{AbstractVector,Tuple}) = Point(_unpack(v, Val(2))...)
 
 """
     Circle(center::Point, r)

@@ -31,7 +31,7 @@ using CliffordAlgebras: MultiVector
 using ..CliffordGeometry
 using ..CliffordGeometry: Transformation
 using ..CliffordGeometry: _gradeblock, _evenblock, _oddblock, _relayout, _coef, _numtype, _tol, _normalize_by, _vec
-using ..CliffordGeometry: _s, _tuple, Primitive, PointPrim, LinePrim, CirclePrim, PlanePrim, SpherePrim
+using ..CliffordGeometry: _s, _tuple, _unpack, Primitive, PointPrim, LinePrim, CirclePrim, PlanePrim, SpherePrim
 import ..CliffordGeometry: multivector, coordinates, weight, isideal, isflat, isimaginary, meet, distance,
     signed_distance, project, reflect, center, radius, normal, direction, points, carrier, power,
     circumcircle, inversion, reflection, primitives, _unoriented, ∧, ∨
@@ -76,6 +76,7 @@ function Point(x::Real, y::Real, z::Real)
     T = _numtype(x, y, z)
     Point(_up((T(x), T(y), T(z))))
 end
+Point(v::Union{AbstractVector,Tuple}) = Point(_unpack(v, Val(3))...)
 
 """
     Sphere(center::Point, r)

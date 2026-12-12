@@ -29,9 +29,9 @@ using CliffordAlgebras: MultiVector
 using ..CliffordGeometry
 using ..CliffordGeometry: Transformation
 using ..CliffordGeometry: _gradeblock, _evenblock, _relayout, _coef, _numtype, _tol, _normalize_by
-using ..CliffordGeometry: _s, _tuple
+using ..CliffordGeometry: _s, _tuple, _unpack
 using ..CliffordGeometry: Primitive, PointPrim, LinePrim, ArrowPrim
-import ..CliffordGeometry: multivector, coordinates, weight, isideal, meet, distance, signed_distance,
+import ..CliffordGeometry: homogeneous_matrix, multivector, coordinates, weight, isideal, meet, distance, signed_distance,
     signed_angle, project, reflect, perpendicular, parallel, midpoint, bisector, bisectors, normal,
     direction, area, perimeter, centroid, incenter, circumcenter, orthocenter, incircle, circumcircle,
     motor, interpolate, center, radius, primitives, ∧, ∨
@@ -42,7 +42,7 @@ export Point, Direction, Line, Motor
 export multivector, coordinates, weight, isideal, meet, distance, signed_distance, signed_angle
 export project, reflect, perpendicular, parallel, midpoint, bisector, bisectors, normal, direction
 export area, perimeter, centroid, incenter, circumcenter, orthocenter, incircle, circumcircle
-export translation, rotation, motor, interpolate, center, normalize, ∧, ∨
+export translation, rotation, motor, interpolate, homogeneous_matrix, center, normalize, ∧, ∨
 
 "The algebra Cl(2,0,1) used by this frontend."
 const ALGEBRA = CliffordAlgebra(:PGA2D)
@@ -87,6 +87,8 @@ function Direction(x::Real, y::Real)
     T = _numtype(x, y)
     Point(T(x) * _E20 + T(y) * _E01)
 end
+Point(v::Union{AbstractVector,Tuple}) = Point(_unpack(v, Val(2))...)
+Direction(v::Union{AbstractVector,Tuple}) = Direction(_unpack(v, Val(2))...)
 
 """
     Line(a, b, c)
@@ -388,6 +390,24 @@ The rigid motion that maps `l1` onto `l2` (rotating about their intersection, or
 translating if they are parallel). Undefined for antiparallel lines.
 """
 motor(p::Pair{<:Line,<:Line}) = normalize(Motor(1 + normalize(p.second).mv * normalize(p.first).mv))
+
+function homogeneous_matrix(M::Motor)
+    t = coordinates(M(Point(0, 0)))
+    a = coordinates(M(Point(1, 0)))
+    c, s = a[1] - t[1], a[2] - t[2]
+    [c -s t[1]; s c t[2]; 0 0 1]
+end
+
+"""
+    Motor(H::AbstractMatrix)
+
+The motor of a 3×3 homogeneous matrix `[R t; 0 1]` of a rotation `R` followed by the
+translation `t` (see [`homogeneous_matrix`](@ref CliffordGeometry.homogeneous_matrix)).
+"""
+function Motor(H::AbstractMatrix{<:Real})
+    size(H) == (3, 3) || throw(DimensionMismatch("expected a 3×3 homogeneous matrix"))
+    translation(H[1, 3], H[2, 3]) * rotation(atan(H[2, 1] - H[1, 2], H[1, 1] + H[2, 2]))
+end
 
 (M::Motor)(p::Point) = Point(M.mv ≀ p.mv)
 (M::Motor)(l::Line) = Line(M.mv ≀ l.mv)

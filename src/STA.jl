@@ -29,7 +29,7 @@ using CliffordAlgebras: MultiVector
 using ..CliffordGeometry
 using ..CliffordGeometry: Transformation
 using ..CliffordGeometry: _gradeblock, _evenblock, _relayout, _coef, _numtype, _tol, _normalize_by
-using ..CliffordGeometry: _s, _tuple
+using ..CliffordGeometry: _s, _tuple, _unpack
 import ..CliffordGeometry: multivector, coordinates
 import LinearAlgebra
 import LinearAlgebra: normalize, dot
@@ -69,6 +69,7 @@ function FourVector(t::Real, x::Real, y::Real, z::Real)
     T = _numtype(t, x, y, z)
     FourVector(T(t) * _t + T(x) * _x + T(y) * _y + T(z) * _z)
 end
+FourVector(v::Union{AbstractVector,Tuple}) = FourVector(_unpack(v, Val(4))...)
 
 """
     Field(E, B)

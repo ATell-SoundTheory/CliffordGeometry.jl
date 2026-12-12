@@ -13,6 +13,7 @@ operations dispatch on what an object *is*:
 | [`PGA3D`](@ref CliffordGeometry.PGA3D) | Cl(3,0,1) | `Point`, `Line`, `Plane`, `Motor` |
 | [`CGA2D`](@ref CliffordGeometry.CGA2D) | Cl(3,1)   | `Point`, `Circle`, `PointPair`, `Versor` |
 | [`CGA3D`](@ref CliffordGeometry.CGA3D) | Cl(4,1)   | `Point`, `Sphere`, `Circle`, `PointPair`, `Versor` |
+| [`VGA2D`](@ref CliffordGeometry.VGA2D) | Cl(2)     | `Vector2`, `Rotor` |
 | [`VGA3D`](@ref CliffordGeometry.VGA3D) | Cl(3)     | `Vector3`, `Bivector3`, `Rotor` |
 | [`STA`](@ref CliffordGeometry.STA)     | Cl(1,3)   | `FourVector`, `Field`, `Lorentz` |
 
@@ -36,7 +37,7 @@ export meet, distance, signed_distance, signed_angle
 export project, reject, reflect, perpendicular, parallel, midpoint, bisector, bisectors
 export center, radius, normal, direction, points, carrier, power
 export area, perimeter, centroid, incenter, circumcenter, orthocenter, incircle, circumcircle
-export inversion, reflection, motor, interpolate
+export inversion, reflection, motor, interpolate, homogeneous_matrix
 export normalize, ∧, ∨
 export draw, draw!
 
@@ -177,6 +178,33 @@ function _tuple(io::IO, xs)
         i > 1 && print(io, ", ")
         _s(io, x, scale)
     end
+end
+
+# The n coordinates of a vector or tuple as a tuple, for constructors such as Point(v).
+function _unpack(v::Union{AbstractVector,Tuple}, ::Val{n}) where {n}
+    length(v) == n || throw(DimensionMismatch("expected $n coordinates, got $(length(v))"))
+    ntuple(i -> v[firstindex(v)+i-1], Val(n))
+end
+
+# Unit quaternion (w, x, y, z) of a 3×3 rotation matrix, by Shepperd's method.
+function _quaternion(M::AbstractMatrix{<:Real})
+    size(M) == (3, 3) || throw(DimensionMismatch("expected a 3×3 rotation matrix"))
+    t = M[1, 1] + M[2, 2] + M[3, 3]
+    if t > 0
+        s = 2 * sqrt(t + 1)
+        w, x, y, z = s / 4, (M[3, 2] - M[2, 3]) / s, (M[1, 3] - M[3, 1]) / s, (M[2, 1] - M[1, 2]) / s
+    elseif M[1, 1] > M[2, 2] && M[1, 1] > M[3, 3]
+        s = 2 * sqrt(1 + M[1, 1] - M[2, 2] - M[3, 3])
+        w, x, y, z = (M[3, 2] - M[2, 3]) / s, s / 4, (M[1, 2] + M[2, 1]) / s, (M[1, 3] + M[3, 1]) / s
+    elseif M[2, 2] > M[3, 3]
+        s = 2 * sqrt(1 + M[2, 2] - M[1, 1] - M[3, 3])
+        w, x, y, z = (M[1, 3] - M[3, 1]) / s, (M[1, 2] + M[2, 1]) / s, s / 4, (M[2, 3] + M[3, 2]) / s
+    else
+        s = 2 * sqrt(1 + M[3, 3] - M[1, 1] - M[2, 2])
+        w, x, y, z = (M[2, 1] - M[1, 2]) / s, (M[1, 3] + M[3, 1]) / s, (M[2, 3] + M[3, 2]) / s, s / 4
+    end
+    n = sqrt(w^2 + x^2 + y^2 + z^2)
+    (w / n, x / n, y / n, z / n)
 end
 
 function _normalize_by(x, s)
@@ -456,6 +484,16 @@ Interpolates between two transformations along the shortest path; `t = 0` gives 
 """
 function interpolate end
 
+"""
+    homogeneous_matrix(M)
+
+The homogeneous transformation matrix of a rigid motion `M` (3×3 in the plane, 4×4 in
+space): `[R t; 0 1]` with the rotation matrix `R` and the translation `t`, so that it maps
+homogeneous coordinates `(x, y, 1)` or `(x, y, z, 1)` of points like `M` does. The motor
+constructor `Motor(H)` converts back.
+"""
+function homogeneous_matrix end
+
 # ---------------------------------------------------------------------------------------
 # Plotting. Objects describe themselves as primitives; the Makie and Plots extensions draw
 # those.
@@ -526,6 +564,7 @@ include("PGA2D.jl")
 include("PGA3D.jl")
 include("CGA2D.jl")
 include("CGA3D.jl")
+include("VGA2D.jl")
 include("VGA3D.jl")
 include("STA.jl")
 

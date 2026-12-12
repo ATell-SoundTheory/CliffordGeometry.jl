@@ -25,6 +25,7 @@ types such as `Point`, `Line`, `Circle` and `Motor`, so that
 | [`PGA3D`](pga3d.md) | Cl(3,0,1) | `Point`, `Direction`, `Line`, `Plane`, `Motor` | 3D geometry, robotics, graphics |
 | [`CGA2D`](cga2d.md) | Cl(3,1)   | `Point`, `Circle`, `Line`, `PointPair`, `Versor` | circles, inversions, Möbius maps |
 | [`CGA3D`](cga3d.md) | Cl(4,1)   | `Point`, `Sphere`, `Plane`, `Circle`, `Line`, `PointPair`, `Versor` | spheres, circles, conformal maps |
+| [`VGA2D`](vga2d.md) | Cl(2)     | `Vector2`, `Rotor` | plane vectors, rotations, complex numbers |
 | [`VGA3D`](vga3d.md) | Cl(3)     | `Vector3`, `Bivector3`, `Rotor` | vectors, rotations, interpolation |
 | [`STA`](sta.md)     | Cl(1,3)   | `FourVector`, `Field`, `Lorentz` | special relativity, electromagnetism |
 
