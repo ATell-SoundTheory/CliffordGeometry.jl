@@ -29,6 +29,7 @@ types such as `Point`, `Line`, `Circle` and `Motor`, so that
 | [`VGA2D`](vga2d.md) | Cl(2)     | `Vector2`, `Rotor` | plane vectors, rotations, complex numbers |
 | [`VGA3D`](vga3d.md) | Cl(3)     | `Vector3`, `Bivector3`, `Rotor` | vectors, rotations, interpolation |
 | [`STA`](sta.md)     | Cl(1,3)   | `FourVector`, `Field`, `Lorentz` | special relativity, electromagnetism |
+| [`CSTA`](csta.md) | Cl(2,4)   | `Event`, `Versor`, `Twistor` | conformal spacetime, twistors |
 
 ## Installation
 

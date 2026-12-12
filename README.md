@@ -19,6 +19,7 @@ geometry.
 | `CliffordGeometry.VGA2D` | Cl(2)     | `Vector2`, `Rotor` |
 | `CliffordGeometry.VGA3D` | Cl(3)     | `Vector3`, `Bivector3`, `Rotor` |
 | `CliffordGeometry.STA`   | Cl(1,3)   | `FourVector`, `Field`, `Lorentz` |
+| `CliffordGeometry.CSTA` | Cl(2,4)   | `Event`, `Versor`, `Twistor` |
 
 All objects have fixed multivector layouts, so operations are type stable and allocation
 free; `multivector(x)` gives access to the underlying `MultiVector` for anything else.

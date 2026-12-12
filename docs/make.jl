@@ -24,6 +24,7 @@ makedocs(
             "VGA2D: plane vectors and rotors" => "vga2d.md",
             "VGA3D: vectors and rotors" => "vga3d.md",
             "STA: special relativity" => "sta.md",
+            "CSTA: conformal spacetime and twistors" => "csta.md",
         ],
         "Plotting" => "plotting.md",
         "Conversions" => "conversions.md",

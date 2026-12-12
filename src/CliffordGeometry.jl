@@ -17,6 +17,7 @@ operations dispatch on what an object *is*:
 | [`VGA2D`](@ref CliffordGeometry.VGA2D) | Cl(2)     | `Vector2`, `Rotor` |
 | [`VGA3D`](@ref CliffordGeometry.VGA3D) | Cl(3)     | `Vector3`, `Bivector3`, `Rotor` |
 | [`STA`](@ref CliffordGeometry.STA)     | Cl(1,3)   | `FourVector`, `Field`, `Lorentz` |
+| [`CSTA`](@ref CliffordGeometry.CSTA)   | Cl(2,4)   | `Event`, `Versor`, `Twistor` |
 
 The generic verbs (`meet`, `join`, `distance`, `project`, `reflect`, …) are defined here and
 shared by all frontends.
@@ -569,5 +570,6 @@ include("VGA2D.jl")
 include("LSG2D.jl")
 include("VGA3D.jl")
 include("STA.jl")
+include("CSTA.jl")
 
 end
